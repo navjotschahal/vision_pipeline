@@ -1,0 +1,11 @@
+# OpenArm v1.0, left arm (the torso is drawn by openarm_v1_right; see that file).
+# Schema: configs/robots/README.md.
+robot: openarm_v1_left
+description: OpenArm v1.0 left arm from CPF's bimanual MuJoCo scene
+model:
+  xml: ~/Desktop/work/cpf/src/sim/assets/scene_sim_openarm_bimanual.xml
+  joints: [openarm_left_joint1, openarm_left_joint2, openarm_left_joint3, openarm_left_joint4,
+           openarm_left_joint5, openarm_left_joint6, openarm_left_joint7]
+  flange_body: openarm_left_hand
+  visual_geom_group: 2
+  exclude_bodies: ["openarm_right_*", "openarm_body*", "*finger*"]

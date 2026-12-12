@@ -1,0 +1,16 @@
+# OpenArm v1.0, right arm, together with the shared torso.
+#
+# The OpenArm model is ONE MuJoCo scene holding the torso and both arms. Each arm file
+# selects its part of it: this one keeps the torso and the right arm, the left file drops the
+# torso, so the torso is sampled exactly once when both arms are in a rig.
+# Schema: configs/robots/README.md.
+robot: openarm_v1_right
+description: OpenArm v1.0 right arm (+ torso) from CPF's bimanual MuJoCo scene
+model:
+  xml: ~/Desktop/work/cpf/src/sim/assets/scene_sim_openarm_bimanual.xml
+  joints: [openarm_right_joint1, openarm_right_joint2, openarm_right_joint3, openarm_right_joint4,
+           openarm_right_joint5, openarm_right_joint6, openarm_right_joint7]
+  flange_body: openarm_right_hand
+  visual_geom_group: 2
+  # The other arm, and the fingers: gripper joints are not published by the driver.
+  exclude_bodies: ["openarm_left_*", "*finger*"]

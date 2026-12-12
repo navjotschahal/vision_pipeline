@@ -1,0 +1,48 @@
+# Rig: OpenArm v1.0 bimanual on CPF's real-time driver, seen by the bench RealSense D435I.
+#
+# Same tool and schema as the Franka rig; only this file and the robot files differ.
+# Schema: configs/calibration/registration/README.md. Check with:
+#   python -m vision_pipeline.apps.robot_model_calibration rig --rig openarm_v1_bimanual
+rig: openarm_v1_bimanual
+description: OpenArm v1.0 bimanual (torso + two arms) on CPF's driver, fixed D435I
+
+# MuJoCo world body of CPF's scene: z = 0 at the table top under the torso.
+reference_frame: openarm_body_link0
+# Shared with the older openarm_model_calibration app: current.json here is what the RGB-D
+# teleop and cpf_box_handoff load.
+calibration_dir: calibrations/openarm_v1
+
+camera:
+  frame: realsense_color_optical
+  serial: "146322071247"
+  stream_config: configs/object_selection_d435i_146322071247.yaml
+
+# The OpenArm print: 2 x 3 AprilTag 36h11 (calibrations/openarm_v1/current_plate.json).
+plate:
+  pattern: aruco_grid
+  markers_x: 2
+  markers_y: 3
+  marker_length_metres: 0.06
+  separation_metres: 0.022
+  dictionary: DICT_APRILTAG_36h11
+  ids: [5, 4, 3, 2, 1, 0]
+  height_mm: 32.0          # plate face above the table, as used for the 2026-11-20 sessions
+
+joint_state:
+  transport: cpf_shm
+  hw_dir: ~/Desktop/work/cpf/src/openarm_hw
+  shm_name: /openarm
+
+# Both arms come from one model whose origin is the reference frame, so the base pose is
+# the identity; the arms' offsets on the torso are inside the model.
+arms:
+  right:
+    robot: openarm_v1_right
+    base_frame: openarm_body_link0
+    base_in_reference: {xyz: [0.0, 0.0, 0.0]}
+    state: {shm_index: 0}
+  left:
+    robot: openarm_v1_left
+    base_frame: openarm_body_link0
+    base_in_reference: {xyz: [0.0, 0.0, 0.0]}
+    state: {shm_index: 1}

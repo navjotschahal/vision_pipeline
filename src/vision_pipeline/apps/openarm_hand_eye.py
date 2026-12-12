@@ -809,8 +809,46 @@ def draw_skeleton(
     pts = np.rint(pixels).astype(np.int32)
     for a, b in zip(pts[:-1], pts[1:], strict=True):
         cv2.line(image, tuple(a), tuple(b), colour, 2, cv2.LINE_AA)
-    for p in pts:
-        cv2.circle(image, tuple(p), 4, colour, -1, cv2.LINE_AA)
+    # Fixed frame origins are not extra actuated joints.
+    prefix = "L" if arm == "left" else "R"
+    for index, label in ((0, "base"), (-2, "hand"), (-1, "TCP")):
+        p = pts[index]
+        cv2.rectangle(image, tuple(p - 3), tuple(p + 3), colour, 1)
+        cv2.putText(
+            image,
+            f"{prefix}:{label}",
+            tuple(p + (7, 12)),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.4,
+            colour,
+            1,
+            cv2.LINE_AA,
+        )
+    joints = project_world_points(fk.joint_positions(q), camera_from_world, camera_matrix)
+    if joints is not None:
+        for number, p in enumerate(np.rint(joints).astype(np.int32), start=1):
+            cv2.circle(image, tuple(p), 4, colour, -1, cv2.LINE_AA)
+            pos = tuple(p + (8, -8 if number % 2 else 16))
+            cv2.putText(
+                image,
+                f"{prefix}:J{number}",
+                pos,
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.45,
+                (0, 0, 0),
+                3,
+                cv2.LINE_AA,
+            )
+            cv2.putText(
+                image,
+                f"{prefix}:J{number}",
+                pos,
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.45,
+                colour,
+                1,
+                cv2.LINE_AA,
+            )
     cv2.putText(
         image,
         f"{arm} arm (FK)",

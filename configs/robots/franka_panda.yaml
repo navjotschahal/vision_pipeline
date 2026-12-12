@@ -1,0 +1,15 @@
+# Franka Emika Panda (FER) arm with a bare flange (no hand).
+# Schema: configs/robots/README.md.
+robot: franka_panda
+description: Franka Emika Panda (FER), 7 joints, bare flange
+model:
+  # MuJoCo Menagerie franka_emika_panda without the hand. CPF's rsync.sh does not copy the
+  # menagerie; on a new PC: cd ~/Desktop/work/cpf/mujoco_menagerie && git sparse-checkout add franka_emika_panda
+  xml: ~/Desktop/work/cpf/mujoco_menagerie/franka_emika_panda/panda_nohand.xml
+  joints: [joint1, joint2, joint3, joint4, joint5, joint6, joint7]
+  flange_body: link7
+  visual_geom_group: 2      # Menagerie: group 2 = visual meshes, group 3 = collision meshes
+  exclude_bodies: []
+# franka_ros names Panda joints <arm_id>_jointN; arm_id is "panda" by default.
+state_joints: [panda_joint1, panda_joint2, panda_joint3, panda_joint4, panda_joint5, panda_joint6,
+               panda_joint7]

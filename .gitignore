@@ -17,3 +17,5 @@ calibrations/openarm_v1/sessions/
 calibrations/openarm_v1/registration_sessions/
 calibrations/openarm_v1/checks/
 calibrations/openarm_v1/identify_*.png
+calibrations/franka_bimanual/registration_sessions/
+calibrations/franka_right_arm_fr3/registration_sessions/

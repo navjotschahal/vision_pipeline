@@ -1,0 +1,18 @@
+# Franka Research 3 arm with a bare flange (no hand).
+#
+# A robot file says what one arm IS: the model that draws it, the joints that move it, its
+# flange. Where it stands and how its joint angles arrive belong in a rig file
+# (configs/calibration/registration/). Schema: configs/robots/README.md.
+robot: franka_fr3
+description: Franka Research 3 (FR3), 7 joints, bare flange
+model:
+  # MuJoCo Menagerie franka_fr3 (arm only, no hand). CPF's rsync.sh does not copy the
+  # menagerie; on a new PC: cd ~/Desktop/work/cpf/mujoco_menagerie && git sparse-checkout add franka_fr3
+  xml: ~/Desktop/work/cpf/mujoco_menagerie/franka_fr3/fr3.xml
+  joints: [fr3_joint1, fr3_joint2, fr3_joint3, fr3_joint4, fr3_joint5, fr3_joint6, fr3_joint7]
+  flange_body: fr3_link7
+  visual_geom_group: 2      # Menagerie: group 2 = visual meshes, group 3 = collision meshes
+  exclude_bodies: []
+# What franka_ros publishes for an FR3 launched with arm_id fr3. A rig whose controller uses
+# another arm_id overrides this in arms.<arm>.state.joints.
+state_joints: [fr3_joint1, fr3_joint2, fr3_joint3, fr3_joint4, fr3_joint5, fr3_joint6, fr3_joint7]

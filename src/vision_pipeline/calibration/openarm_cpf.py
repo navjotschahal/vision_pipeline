@@ -168,6 +168,15 @@ class MujocoForwardKinematics:
         rotation = np.asarray(self._data.xmat[self.body_id], dtype=np.float64).reshape(3, 3)
         return make_transform(rotation, np.asarray(self._data.xpos[self.body_id]))
 
+    def joint_positions(self, q: NDArray[np.float64]) -> NDArray[np.float64]:
+        """Actual joint anchors in declared joint order, not visual mesh centres."""
+        self._set(q)
+        ids = [
+            self._mujoco.mj_name2id(self._model, self._mujoco.mjtObj.mjOBJ_JOINT, name)
+            for name in self.joint_names
+        ]
+        return np.asarray(self._data.xanchor[ids], dtype=np.float64).copy()
+
     def body_positions(self, q: NDArray[np.float64], names: tuple[str, ...]) -> NDArray[np.float64]:
         """World positions of several bodies at ``q`` (for drawing the arm skeleton)."""
 
@@ -224,6 +233,13 @@ class SharedMemoryArms:
         layout: Any = importlib.import_module("shm_layout")  # verifies offsets via shm_probe
         self._layout = layout
         self.created = False
+        if getattr(layout, "VERSION", 1) >= 2:
+            # v2 drivers create their segment. Client construction only stages local
+            # commands; this reader never calls publish or any command setter.
+            client = importlib.import_module("openarm_client")
+            self._planner = client.Client(name, create=False)
+            self.name = name
+            return
         try:
             self._planner = layout.ShmPlanner(name, create=False)
         except FileNotFoundError:

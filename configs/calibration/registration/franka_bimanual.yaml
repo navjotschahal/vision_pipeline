@@ -1,0 +1,66 @@
+# Rig: the bimanual Franka table (right FR3, left Panda) seen by the bench RealSense D435I.
+#
+# A rig file says WHERE things are and HOW joint state arrives; what each arm is comes from
+# its robot file in configs/robots/. Schema: configs/calibration/registration/README.md.
+# Run `python -m vision_pipeline.apps.robot_model_calibration rig --rig franka_bimanual` after
+# any edit: it validates this file and both robot files and prints the resolved setup.
+rig: franka_bimanual
+description: Bimanual Franka table, right FR3 + left Panda, bare flanges, fixed D435I
+
+# The frame of CPF's src/ros1/config/box_pick_rig.yaml: the taped mark in the middle of the
+# Vention table, +z up, +y from the right arm toward the left, both arms facing +x.
+reference_frame: rig
+calibration_dir: calibrations/franka_bimanual
+
+camera:
+  frame: realsense_color_optical
+  serial: "146322071247"
+  stream_config: configs/object_selection_d435i_146322071247.yaml
+
+# Localisation only: the plate levels the scene so the search can find a first camera pose;
+# ICP then fits robot geometry alone. 3 x 2 AprilTag 36h11, ids 5 4 3 over 2 1 0 (checked
+# 2026-12-05: 1.0 px PnP). Sizes are the OpenArm print's and UNMEASURED for this one: depth
+# suggests ~56.4 mm tags. Measure the black square edge and the gap and update both.
+plate:
+  pattern: aruco_grid
+  markers_x: 3
+  markers_y: 2
+  marker_length_metres: 0.06
+  separation_metres: 0.022
+  dictionary: DICT_APRILTAG_36h11
+  ids: [5, 4, 3, 2, 1, 0]
+  # Plate face above the bases' z = 0. null: unknown (bases stand on the Vention rails).
+  height_mm: null
+
+joint_state:
+  # Read franka_ros directly from the NUC's ROS 1 master (read-only, no bridge). The right
+  # arm's NUC is 10.42.0.1 on the wired link (`ros_master` in /etc/hosts). If the left arm
+  # runs on its own NUC, give it arms.left.state.master_uri. Alternative without a direct
+  # link: transport udp + scripts/ros1_joint_state_bridge.py on the NUC.
+  transport: ros1
+  master_uri: http://10.42.0.1:11311
+
+# Base poses, frames and topics as in CPF (src/ros1/launch/bimanual_cpf_viz.launch and
+# config/passive_ds_controller*.yaml, checked 2026-12-05 at cpf 1b0ece2): bases at y = -0.36
+# (right) and +0.36 (left) in `rig`, yaw 0, tape-measured; display frames right_link0 and
+# left_link0. Both real bringups run with arm_id `panda`, so the FR3 publishes panda_joint1..7
+# too. The result also gives the camera in each arm's own base frame (independent of the
+# tape) and compares right-only with left-only solves, which tests the tape.
+arms:
+  right:
+    robot: franka_fr3
+    base_frame: right_link0
+    base_in_reference: {xyz: [0.0, -0.36, 0.0], yaw_deg: 0.0}
+    state:
+      # Single-arm bringup on the right NUC (2026-12-05) publishes at the root namespace;
+      # the bimanual bringup uses /franka_right/franka_state_controller/joint_states.
+      topic: /franka_state_controller/joint_states
+      # arm_id panda in the lab bringup, although the arm is an FR3.
+      joints: [panda_joint1, panda_joint2, panda_joint3, panda_joint4, panda_joint5,
+               panda_joint6, panda_joint7]
+  left:
+    robot: franka_panda
+    base_frame: left_link0
+    base_in_reference: {xyz: [0.0, 0.36, 0.0], yaw_deg: 0.0}
+    state:
+      topic: /franka_left/franka_state_controller/joint_states

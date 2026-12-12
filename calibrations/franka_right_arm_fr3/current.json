@@ -1,0 +1,263 @@
+{
+  "schema": "robot-model-registration-v1",
+  "method": "depth-to-model registration: robust point-to-plane ICP of RealSense depth against the MuJoCo visual meshes of each arm posed with its joint state (UDP bridge), robot geometry only (plate or table used only to localise)",
+  "rig": "/home/nschahal/work/vision_pipeline/configs/calibration/registration/franka_right_arm_fr3.yaml",
+  "world_frame": "panda_link0",
+  "camera_frame": "realsense_color_optical",
+  "camera_serial": "146322071247",
+  "arm": "right",
+  "arms": [
+    "right"
+  ],
+  "measured_on": "2026-12-11",
+  "session_dir": "calibrations/franka_right_arm_fr3/registration_sessions/20261211_154918_right_views01_04",
+  "color_resolution": [
+    1280,
+    720
+  ],
+  "camera_matrix": [
+    [
+      908.0441284179688,
+      0.0,
+      651.3693237304688
+    ],
+    [
+      0.0,
+      907.8150634765625,
+      366.0479736328125
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "board": {
+    "pattern": "aruco_grid",
+    "markers_x": 3,
+    "markers_y": 2,
+    "marker_length_metres": 0.06,
+    "separation_metres": 0.022,
+    "dictionary": "DICT_APRILTAG_36h11",
+    "ids": [
+      5,
+      4,
+      3,
+      2,
+      1,
+      0
+    ],
+    "height_mm": null
+  },
+  "reference_from_base": {
+    "right": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        -0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  "initial_estimate": "search (table level from the plate)",
+  "world_from_camera": [
+    [
+      -0.16084541694839286,
+      0.3107739987466105,
+      -0.9367754659200559,
+      1.5972182721851735
+    ],
+    [
+      0.9854605726334759,
+      -0.002070672367934785,
+      -0.16989164811975588,
+      0.014505476647881668
+    ],
+    [
+      -0.05473766191206831,
+      -0.9504815800524415,
+      -0.30592246460404576,
+      0.6897284925667955
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "camera_from_world": [
+    [
+      -0.16084541694839286,
+      0.9854605726334759,
+      -0.05473766191206831,
+      0.2803647886607146
+    ],
+    [
+      0.3107739987466105,
+      -0.002070672367934785,
+      -0.9504815800524415,
+      0.15923035419361642
+    ],
+    [
+      -0.9367754659200559,
+      -0.16989164811975588,
+      -0.30592246460404576,
+      1.7097026907904314
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "camera_position_world_metres": [
+    1.5972182721851735,
+    0.014505476647881668,
+    0.6897284925667955
+  ],
+  "heading_deg": -169.72068289502477,
+  "camera_pitch_down_deg": 17.813670187526135,
+  "camera_roll_deg": 3.137805261666454,
+  "camera_in_arm_base": {
+    "right": {
+      "base_frame": "panda_link0",
+      "base_from_camera": [
+        [
+          -0.16084541694839286,
+          0.3107739987466105,
+          -0.9367754659200559,
+          1.5972182721851735
+        ],
+        [
+          0.9854605726334759,
+          -0.002070672367934785,
+          -0.16989164811975588,
+          0.014505476647881668
+        ],
+        [
+          -0.05473766191206831,
+          -0.9504815800524415,
+          -0.30592246460404576,
+          0.6897284925667955
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "xyz": [
+        1.5972182721851735,
+        0.014505476647881668,
+        0.6897284925667955
+      ],
+      "quaternion_xyzw": [
+        -0.5355249107239521,
+        -0.605123377747155,
+        0.46286975077020365,
+        0.36440411841787224
+      ],
+      "ros1_static_tf": "rosrun tf2_ros static_transform_publisher 1.597218 0.014505 0.689728 -0.535525 -0.605123 0.462870 0.364404 panda_link0 realsense_color_optical"
+    }
+  },
+  "ros1_static_tf": "rosrun tf2_ros static_transform_publisher 1.597218 0.014505 0.689728 -0.535525 -0.605123 0.462870 0.364404 panda_link0 realsense_color_optical",
+  "views": [
+    {
+      "name": "view-01",
+      "candidates": 38804,
+      "inliers": 6531,
+      "rms_mm": 5.159044019714957,
+      "median_mm": 4.049126224600816,
+      "model_coverage": 0.14872755604968965
+    },
+    {
+      "name": "view-02",
+      "candidates": 41204,
+      "inliers": 9061,
+      "rms_mm": 4.870529060367608,
+      "median_mm": 3.569220434835573,
+      "model_coverage": 0.2229118700154952
+    },
+    {
+      "name": "view-03",
+      "candidates": 24988,
+      "inliers": 5840,
+      "rms_mm": 5.11756661461164,
+      "median_mm": 3.9617465105991907,
+      "model_coverage": 0.15440912552854355
+    },
+    {
+      "name": "view-04",
+      "candidates": 22465,
+      "inliers": 6380,
+      "rms_mm": 4.80186204530962,
+      "median_mm": 3.5789635523287817,
+      "model_coverage": 0.14092743523973772
+    }
+  ],
+  "samples": 4,
+  "inliers": 27812,
+  "rms_mm": 4.9766778480904055,
+  "plane_points": 0,
+  "plane_rms_mm": null,
+  "plate_height_m": null,
+  "observability": [
+    0.02904206007707475,
+    0.05599884742297264,
+    0.06316171781318021,
+    0.5660515449990593,
+    0.8882963277418149,
+    1.0
+  ],
+  "weakest_direction": "roll (about x)",
+  "converged": false,
+  "depth_check": {
+    "inliers": 64459,
+    "violations": 16142,
+    "visible": 193192
+  },
+  "ambiguity": null,
+  "stability": {
+    "distinct_poses": 4,
+    "leave_one_out_max_translation_mm": 9.940804790013733,
+    "leave_one_out_max_rotation_deg": 0.3791895002623848,
+    "held_out_rms_mm": [
+      5.167626847823738,
+      4.909389667433596,
+      5.225856498716496,
+      4.826540780165435
+    ]
+  },
+  "per_arm": {},
+  "comparisons": {
+    "initial_estimate": {
+      "translation_mm": 63.071859027531,
+      "rotation_deg": 2.51045431596866
+    },
+    "previous_current": {
+      "translation_mm": 321.23850535998395,
+      "rotation_deg": 10.98844708174377
+    }
+  }
+}

@@ -5,7 +5,9 @@ depth cloud in the camera frame plus the model surface (points and normals, worl
 for the joint configuration that was current when the depth was captured. Optional plane
 points, for example the corners of a marker board lying on the table, are constrained to
 a known world height; the table is the robot's own reference plane, so this pins roll,
-pitch and height far better than the thin arm links can.
+pitch and height far better than the thin arm links can. When the table top's height in
+the robot frame is not known (an arm on a riser or rail), ``plane_height_world=None``
+constrains only the plane's tilt and leaves the height to the depth registration.
 
 The solver is iteratively re-weighted Gauss-Newton on se(3) with a Huber loss and a
 correspondence distance that anneals from ``max_distance_m`` to ``final_distance_m``.
@@ -40,7 +42,8 @@ class RegistrationView:
     model_points_world: NDArray[np.float64]
     model_normals_world: NDArray[np.float64]
     plane_points_camera: NDArray[np.float64] | None = None
-    plane_height_world: float = 0.0
+    # None: the plane is level in the world but at an unknown height (tilt only).
+    plane_height_world: float | None = 0.0
 
     def __post_init__(self) -> None:
         for name in ("points_camera", "model_points_world", "model_normals_world"):
@@ -79,6 +82,8 @@ class RegistrationResult:
     # largest, and the axis label of the weakest direction.
     observability: tuple[float, ...]
     weakest: str
+    # Mean world height of the plane points at the solution (None without plane points).
+    plane_height_m: float | None = None
 
 
 class RegistrationError(ValueError):
@@ -202,9 +207,15 @@ def register_views(
             plane = item.view.plane_points_camera
             if plane is not None and plane.shape[0] > 0:
                 board = _transform(plane, x)
-                plane_residual = board[:, 2] - item.view.plane_height_world
                 z_rows = np.broadcast_to(z_axis, board.shape)
                 plane_jacobian = np.hstack((np.cross(board, z_rows), z_rows))
+                if item.view.plane_height_world is None:
+                    # Unknown height: only deviations from the plane's own mean count,
+                    # which removes the height (and the z translation) from this term.
+                    plane_residual = board[:, 2] - float(np.mean(board[:, 2]))
+                    plane_jacobian = plane_jacobian - plane_jacobian.mean(axis=0)
+                else:
+                    plane_residual = board[:, 2] - item.view.plane_height_world
                 jacobians.append(plane_jacobian)
                 residuals.append(plane_residual)
                 weights.append(np.full(plane_residual.shape[0], plane_weight))
@@ -260,11 +271,20 @@ def register_views(
         world, model, normals = item.correspondences(x, final_distance_m)
         all_residuals.append(np.sum(normals * (world - model), axis=1))
     residual_final = np.concatenate(all_residuals) if all_residuals else np.zeros(0)
-    plane_residuals = [
-        _transform(item.view.plane_points_camera, x)[:, 2] - item.view.plane_height_world
-        for item in data
-        if item.view.plane_points_camera is not None and item.view.plane_points_camera.shape[0] > 0
-    ]
+    plane_residuals = []
+    plane_heights = []
+    for item in data:
+        plane = item.view.plane_points_camera
+        if plane is None or plane.shape[0] == 0:
+            continue
+        heights = _transform(plane, x)[:, 2]
+        plane_heights.append(heights)
+        reference = (
+            float(np.mean(heights))
+            if item.view.plane_height_world is None
+            else item.view.plane_height_world
+        )
+        plane_residuals.append(heights - reference)
     plane_all = np.concatenate(plane_residuals) if plane_residuals else np.zeros(0)
     # Observability of the DATA alone: the information without the prior rows.
     data_information = information.copy()
@@ -290,6 +310,7 @@ def register_views(
         plane_rms_mm=float(np.sqrt(np.mean(plane_all**2)) * 1e3) if plane_all.size else None,
         observability=tuple(float(max(value, 0.0) / largest) for value in eigenvalues),
         weakest=_AXIS_LABELS[weakest_axis],
+        plane_height_m=float(np.mean(np.concatenate(plane_heights))) if plane_heights else None,
     )
 
 

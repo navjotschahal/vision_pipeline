@@ -1,0 +1,44 @@
+# Rig: the right Franka (an FR3) on its own, seen by the bench RealSense D435I.
+#
+# The single-arm counterpart of franka_bimanual.yaml: the world frame is the arm's own base,
+# panda_link0 (franka_ros commands poses in it), so nothing depends on the tape-measured
+# table layout. Schema: configs/calibration/registration/README.md. Check with:
+#   python -m vision_pipeline.apps.robot_model_calibration --rig franka_right_arm_fr3 rig
+rig: franka_right_arm_fr3
+description: Right Franka FR3 alone (single-arm bringup on its NUC), fixed D435I
+
+# franka_ros base frame. The lab bringup runs this FR3 with arm_id `panda`, hence the name.
+reference_frame: panda_link0
+calibration_dir: calibrations/franka_right_arm_fr3
+
+camera:
+  frame: realsense_color_optical
+  serial: "146322071247"
+  stream_config: configs/object_selection_d435i_146322071247.yaml
+
+# Localisation only (see franka_bimanual.yaml): 3 x 2 AprilTag 36h11, size UNMEASURED.
+plate:
+  pattern: aruco_grid
+  markers_x: 3
+  markers_y: 2
+  marker_length_metres: 0.06
+  separation_metres: 0.022
+  dictionary: DICT_APRILTAG_36h11
+  ids: [5, 4, 3, 2, 1, 0]
+  height_mm: null
+
+joint_state:
+  # The right arm's NUC on the wired link; single-arm bringup, root namespace.
+  transport: ros1
+  master_uri: http://10.42.0.1:11311
+
+arms:
+  right:
+    robot: franka_fr3
+    base_frame: panda_link0
+    base_in_reference: {xyz: [0.0, 0.0, 0.0]}
+    state:
+      topic: /franka_state_controller/joint_states
+      # arm_id panda in the lab bringup, although the arm is an FR3.
+      joints: [panda_joint1, panda_joint2, panda_joint3, panda_joint4, panda_joint5,
+               panda_joint6, panda_joint7]

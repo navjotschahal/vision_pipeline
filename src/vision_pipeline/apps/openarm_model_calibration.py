@@ -26,6 +26,7 @@ import json
 import math
 import sys
 import time
+import warnings
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -117,9 +118,13 @@ def apply_depth_options(
 
 def median_depth(frames: list[NDArray[np.float32]], minimum_valid: int) -> NDArray[np.float32]:
     stack = np.stack(frames)
-    valid = stack > 0
+    valid = np.isfinite(stack) & (stack > 0)
     counts = valid.sum(axis=0)
-    with np.errstate(all="ignore"):
+    # Pixels with no depth in any frame are expected; they remain invalid zeros.
+    with warnings.catch_warnings():
+        warnings.filterwarnings(
+            "ignore", message="All-NaN slice encountered", category=RuntimeWarning
+        )
         median = np.nanmedian(np.where(valid, stack, np.nan), axis=0)
     median = np.where(counts >= minimum_valid, median, 0.0)
     return cast(NDArray[np.float32], np.nan_to_num(median).astype(np.float32))
@@ -282,7 +287,13 @@ def run_capture(args: argparse.Namespace) -> int:
     captured_hands: dict[str, list[tuple[NDArray[np.float64], NDArray[np.float64]]]] = {
         arm.name: [] for arm in arms
     }
-    fk_cache: dict[str, Any] = {}
+    from vision_pipeline.calibration.openarm_cpf import MujocoForwardKinematics
+
+    # Manual captures also need FK, even before the first automatic novelty check.
+    fk_cache = {
+        arm.name: MujocoForwardKinematics(rig.model_xml, arm.profile.joint_names, arm.mujoco_body)
+        for arm in arms
+    }
     frames: list[NDArray[np.float32]] = []
     collecting = False
     force = False
@@ -325,14 +336,7 @@ def run_capture(args: argparse.Namespace) -> int:
                 for arm in arms:
                     state = states[arm.name]
                     assert state is not None
-                    fk = fk_cache.get(arm.name)
-                    if fk is None:
-                        from vision_pipeline.calibration.openarm_cpf import MujocoForwardKinematics
-
-                        fk = MujocoForwardKinematics(
-                            rig.model_xml, arm.profile.joint_names, arm.mujoco_body
-                        )
-                        fk_cache[arm.name] = fk
+                    fk = fk_cache[arm.name]
                     pose = fk.world_from_body(state.q)
                     for position, rotation in captured_hands[arm.name]:
                         if (
@@ -343,11 +347,16 @@ def run_capture(args: argparse.Namespace) -> int:
                             novel = False
                 if not novel:
                     reasons.append("hand has not moved enough since the last view")
-            trigger = (ready and novel and (arms or force)) or force
+            # Space bypasses novelty, not missing/faulted/moving joint feedback.
+            trigger = ready and ((novel and bool(arms)) or force)
             if args.static and auto_left > 0 and now >= next_auto:
                 trigger = True
             if trigger:
                 collecting = True
+            if collecting and not ready:
+                frames = []
+                collecting = False
+                force = False
             if collecting:
                 frames.append(depth.copy())
                 if len(frames) >= args.frames_per_view:
